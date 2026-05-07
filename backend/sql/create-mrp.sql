@@ -1,0 +1,46 @@
+\set ON_ERROR_STOP on
+
+-- Run this script with an admin account, for example:
+-- psql -U postgres -d postgres -f backend/sql/create-mrp.sql
+
+SELECT format(
+  'CREATE ROLE mrp WITH LOGIN PASSWORD %L CREATEDB',
+  'mrp_password'
+)
+WHERE NOT EXISTS (
+  SELECT 1
+  FROM pg_roles
+  WHERE rolname = 'mrp'
+)
+\gexec
+
+ALTER ROLE mrp WITH LOGIN PASSWORD 'mrp_password' CREATEDB;
+ALTER ROLE mrp SET search_path TO public;
+
+SELECT 'CREATE DATABASE mrp OWNER mrp'
+WHERE NOT EXISTS (
+  SELECT 1
+  FROM pg_database
+  WHERE datname = 'mrp'
+)
+\gexec
+
+ALTER DATABASE mrp OWNER TO mrp;
+GRANT ALL PRIVILEGES ON DATABASE mrp TO mrp;
+
+\connect mrp
+
+ALTER SCHEMA public OWNER TO mrp;
+GRANT USAGE, CREATE ON SCHEMA public TO mrp;
+GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO mrp;
+GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO mrp;
+GRANT ALL PRIVILEGES ON ALL ROUTINES IN SCHEMA public TO mrp;
+
+ALTER DEFAULT PRIVILEGES FOR ROLE mrp IN SCHEMA public
+GRANT ALL PRIVILEGES ON TABLES TO mrp;
+
+ALTER DEFAULT PRIVILEGES FOR ROLE mrp IN SCHEMA public
+GRANT ALL PRIVILEGES ON SEQUENCES TO mrp;
+
+ALTER DEFAULT PRIVILEGES FOR ROLE mrp IN SCHEMA public
+GRANT ALL PRIVILEGES ON ROUTINES TO mrp;
