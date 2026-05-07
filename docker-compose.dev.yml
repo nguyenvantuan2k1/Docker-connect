@@ -1,3 +1,5 @@
+name: docker-connect-dev
+
 services:
   db:
     image: postgres:16-alpine

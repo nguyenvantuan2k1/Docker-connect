@@ -1,9 +1,13 @@
+name: docker-connect-product
+
 services:
   db:
     image: postgres:16-alpine
     restart: always
     env_file:
       - ./backend/.env.product
+    ports:
+      - "5434:5432"
     volumes:
       - postgres_data_product:/var/lib/postgresql/data
     healthcheck:

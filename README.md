@@ -19,6 +19,10 @@ Open `http://localhost:3000`.
 
 ## Docker environments
 
+Each compose file has its own Compose project name, so the local, dev, and
+product stacks can run at the same time without reusing the same container,
+network, or volume names.
+
 ### Local
 
 Use this for local development with Docker:
@@ -66,6 +70,20 @@ docker compose -f docker-compose.product.yml up --build -d
 ```
 
 Only the frontend is exposed by default on port `80`. The backend and database stay on the internal Docker network.
+
+### Run all Docker environments together
+
+```bash
+docker compose -f docker-compose.local.yml up --build -d
+docker compose -f docker-compose.dev.yml up --build -d
+docker compose -f docker-compose.product.yml up --build -d
+```
+
+Available URLs:
+
+- Local frontend: `http://localhost:3000`
+- Dev frontend: `http://localhost:3001`
+- Product frontend: `http://localhost`
 
 ## Run locally without Docker
 
