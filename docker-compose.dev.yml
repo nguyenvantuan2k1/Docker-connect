@@ -2,16 +2,18 @@ services:
   db:
     image: postgres:16-alpine
     restart: unless-stopped
-    environment:
-      POSTGRES_DB: mrp
-      POSTGRES_USER: mrp
-      POSTGRES_PASSWORD: mrp
+    env_file:
+      - ./backend/.env.dev
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_data_dev:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U mrp -d mrp"]
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U mrp_dev_user -d mrp_dev",
+        ]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -19,16 +21,18 @@ services:
   backend:
     build:
       context: ./backend
+    env_file:
+      - ./backend/.env.dev
     restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgresql://mrp:mrp@db:5432/mrp?schema=public
+      NODE_ENV: development
+      DATABASE_URL: postgresql://mrp_dev_user:mrp_dev_password@db:5432/mrp_dev?schema=public
       PORT: 4000
-      FRONTEND_ORIGIN: http://localhost:3000
     ports:
-      - "4000:4000"
+      - "4001:4000"
 
   frontend:
     build:
@@ -37,7 +41,7 @@ services:
     depends_on:
       - backend
     ports:
-      - "3000:80"
+      - "3001:80"
 
 volumes:
-  postgres_data:
+  postgres_data_dev:
